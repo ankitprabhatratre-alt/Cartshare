@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CartShare — Collaborative Shopping</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🛒</text></svg>">
+</head>
+<body>
+
+  <!-- ===== LOGIN SCREEN ===== -->
+  <div id="screen-login" class="screen active">
+    <div class="login-card">
+      <div class="brand">
+        <div class="brand-icon">🛒</div>
+        <div class="brand-name">Cart<span>Share</span></div>
+      </div>
+
+      <h1 class="login-title">Shop together,<br>in sync.</h1>
+      <p class="login-sub">Create a room or join one to start a shared cart with your team.</p>
+
+      <div class="tab-toggle">
+        <button class="tab-btn" data-tab="join">Join a Room</button>
+        <button class="tab-btn" data-tab="create">Create a Room</button>
+      </div>
+
+      <div class="form-group">
+        <label for="login-name">Your Name</label>
+        <input type="text" id="login-name" placeholder="e.g. Alex" maxlength="32" autocomplete="name">
+      </div>
+
+      <!-- Create fields -->
+      <div id="create-fields" style="display:none">
+        <div class="form-group">
+          <label for="room-name">Room Name</label>
+          <input type="text" id="room-name" placeholder="e.g. Dorm Run, Office Snacks..." maxlength="48">
+        </div>
+      </div>
+
+      <!-- Join fields -->
+      <div id="join-code-field">
+        <div class="form-group">
+          <label for="room-code">Room Code</label>
+          <input type="text" id="room-code" class="room-code-input" placeholder="ABC123" maxlength="8" autocomplete="off">
+        </div>
+      </div>
+
+      <button class="btn btn-primary" id="login-btn">Join Room</button>
+    </div>
+  </div>
+
+  <!-- ===== APP SCREEN ===== -->
+  <div id="screen-app" class="screen">
+
+    <!-- Header -->
+    <header class="app-header">
+      <div class="header-left">
+        <div class="brand">
+          <div class="brand-icon" style="width:32px;height:32px;font-size:16px;">🛒</div>
+          <div class="brand-name" style="font-size:17px;">Cart<span>Share</span></div>
+        </div>
+        <div class="room-badge" id="room-badge">——</div>
+        <span id="room-display-name" style="font-size:13px;color:var(--ink-muted);display:none"></span>
+      </div>
+      <div class="header-right">
+        <div class="user-pill" id="header-user">
+          <div class="avatar" style="width:28px;height:28px;background:#ccc;font-size:12px;">?</div>
+          <span>—</span>
+        </div>
+        <button class="btn btn-ghost" id="leave-btn" title="Leave room" style="font-size:13px;padding:6px 10px;">Leave</button>
+      </div>
+    </header>
+
+    <!-- Body -->
+    <main class="app-body">
+
+      <!-- Cart Panel -->
+      <div class="cart-panel">
+
+        <!-- Add Item -->
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-title">Add Item</div>
+          </div>
+          <div class="add-item-form">
+            <div class="add-item-row">
+              <div class="form-group" style="flex:2">
+                <label for="item-name">Item Name</label>
+                <input type="text" id="item-name" placeholder="e.g. Almond Milk, Eggs..." maxlength="64" autocomplete="off">
+              </div>
+              <div class="form-group" style="flex:1">
+                <label for="item-price">Price ($)</label>
+                <input type="number" id="item-price" placeholder="0.00" step="0.01" min="0" max="9999">
+              </div>
+            </div>
+            <div style="display:flex;align-items:center;gap:12px;">
+              <label style="font-size:13px;font-weight:500;color:var(--ink-muted);text-transform:uppercase;letter-spacing:0.4px;white-space:nowrap;">Quantity</label>
+              <div class="qty-control">
+                <button class="qty-btn" id="qty-minus" aria-label="Decrease quantity">−</button>
+                <div class="qty-display" id="qty-display">1</div>
+                <button class="qty-btn" id="qty-plus" aria-label="Increase quantity">+</button>
+              </div>
+              <button class="btn btn-primary" id="add-item-btn" style="flex:1">Add to Cart</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Cart Items -->
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-title">Shared Cart</div>
+            <button class="btn btn-secondary" id="receipt-btn" style="font-size:13px;padding:6px 12px;">🧾 Receipt</button>
+          </div>
+          <div id="cart-items" class="cart-items"></div>
+          <div class="cart-summary">
+            <div class="summary-row">
+              <span>Items</span>
+              <span id="summary-count">0</span>
+            </div>
+            <div class="summary-row total">
+              <span>Total</span>
+              <span id="summary-total">$0.00</span>
+            </div>
+            <div id="threshold-bar" class="threshold-bar">
+              <div class="threshold-label" id="threshold-label">$75.00 away from free shipping</div>
+              <div class="threshold-track">
+                <div class="threshold-fill" id="threshold-fill" style="width:0%"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Sidebar -->
+      <aside class="sidebar">
+
+        <!-- Participants -->
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-title">👥 Participants</div>
+          </div>
+          <div id="participants-list" class="participants-list"></div>
+        </div>
+
+        <!-- Activity Log -->
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-title">📋 Activity</div>
+          </div>
+          <div id="activity-log" class="activity-log">
+            <p class="log-empty">No activity yet</p>
+          </div>
+        </div>
+
+      </aside>
+    </main>
+  </div>
+
+  <!-- ===== RECEIPT MODAL ===== -->
+  <div id="modal-receipt" class="modal-overlay">
+    <div class="modal">
+      <div class="modal-header">
+        <div class="modal-title">🧾 Order Receipt</div>
+        <div style="display:flex;gap:8px;">
+          <button class="btn btn-secondary no-print" id="print-btn" style="font-size:13px;padding:6px 12px;">🖨 Print</button>
+          <button class="btn btn-ghost btn-icon no-print" id="close-receipt" aria-label="Close">✕</button>
+        </div>
+      </div>
+      <div class="modal-body receipt-print-area" id="receipt-body"></div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <script src="js/app.js"></script>
+</body>
+</html>
